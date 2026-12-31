@@ -1,0 +1,38 @@
+{
+  "name": "SRMU Main Entrance Gate",
+  "verification_status": "PARTIALLY_VERIFIED",
+  "verified": {
+    "osm_nodes": [
+      12615412733,
+      12615412734
+    ],
+    "coordinates_lat_lon": [
+      [
+        26.9512732,
+        81.0987096
+      ],
+      [
+        26.9513238,
+        81.098832
+      ]
+    ],
+    "local_center_m": [
+      45.03,
+      24.1
+    ],
+    "carriageway_span_m": 13.39,
+    "orientation_rad": -0.4349,
+    "road_connection": "MDR88C (Lucknow-Deva Road) via split oneway ways 1362556702 & 1362556703"
+  },
+  "unverified_approximations": [
+    "Exact gate pillar height, width, and arch overhang profile",
+    "Exact placement & color of SRMU crest/emblem plaque",
+    "Security cabin footprint & boom barrier count",
+    "Boundary wall height, railing pattern, and flanking landscaping"
+  ],
+  "photos_needed": [
+    "Straight-on front photo of Main Gate from MDR88C (daylight)",
+    "Close-up of university name lettering & logo/emblem on gate fascia",
+    "Inside-looking-out photo showing security cabins & boom barriers"
+  ]
+}

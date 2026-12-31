@@ -1,0 +1,17 @@
+{
+  "name": "B1 Academic Block",
+  "verification_status": "APPROXIMATION_NO_OSM_POLYGON",
+  "verified": {
+    "role": "Multidisciplinary hub: Civil, Mechanical, Electrical, Chemical Sciences, Natural Sciences & Humanities, Biosciences & Technology, lecture halls (e.g., B1-007), Centre for Energy Conservation",
+    "source": "https://srmu.ac.in/"
+  },
+  "unverified_approximations": [
+    "Exact building footprint polygon & rotation (missing in OSM)",
+    "Exact height / floor count & facade color pattern",
+    "Exact entrance portico geometry & relative offset from central roundabout"
+  ],
+  "photos_needed": [
+    "Full front facade photo showing 'B1' signage",
+    "Side angle showing depth & balconies"
+  ]
+}

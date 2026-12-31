@@ -1,0 +1,15 @@
+{
+  "name": "Central Library",
+  "verification_status": "APPROXIMATION_NO_OSM_POLYGON",
+  "verified": {
+    "role": "Fully AC, Wi-Fi, CCTV, KOHA ILMS, open-shelf DDC system, Circulation/Reference/Periodical/E-Zone sections",
+    "source": "https://srmu.ac.in/"
+  },
+  "unverified_approximations": [
+    "Whether housed inside B2 or as a standalone wing, and exact footprint",
+    "Exact glass facade / signage design"
+  ],
+  "photos_needed": [
+    "Exterior approach view of Central Library entrance"
+  ]
+}

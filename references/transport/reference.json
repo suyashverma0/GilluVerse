@@ -1,0 +1,14 @@
+{
+  "name": "Campus Bus / Transportation Area",
+  "verification_status": "APPROXIMATION_NO_OSM_POLYGON",
+  "verified": {
+    "role": "University bus fleet covering Lucknow & Barabanki routes",
+    "source": "https://srmu.ac.in/"
+  },
+  "unverified_approximations": [
+    "Exact bus parking bay footprint & livery/color scheme of SRMU buses"
+  ],
+  "photos_needed": [
+    "Photo of SRMU bus parking area & bus livery"
+  ]
+}

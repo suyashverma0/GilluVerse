@@ -1,0 +1,17 @@
+{
+  "name": "B4 Academic Block",
+  "verification_status": "APPROXIMATION_NO_OSM_POLYGON",
+  "verified": {
+    "role": "Humanities, Management, Commerce & Economics, Legal Studies (Moot Court), Media Studies (news studios), NCC/NSS & university club offices",
+    "source": "https://srmu.ac.in/"
+  },
+  "unverified_approximations": [
+    "Exact building footprint polygon & rotation (missing in OSM)",
+    "Exact exterior elevation & entrance steps",
+    "Exact Classroom 102 interior layout & window positions"
+  ],
+  "photos_needed": [
+    "Front elevation of B4",
+    "Example classroom interior photo"
+  ]
+}

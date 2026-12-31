@@ -1,0 +1,21 @@
+building,faces,untextured_before,untextured_after,no_material,no_uv,collapsed_uv,materials_after
+Library_Block_number_unknown,10,0,0,0,0,0,S2_plaster_white S2_roof_concrete
+RedRoof_Block,7,0,0,0,0,0,S2_concrete S2_court_clay
+RedRoof_Annex,7,0,0,0,0,0,S2_concrete S2_court_clay
+GreyRoof_Shed,6,6,0,0,0,0,S2_steel
+Blue_Shed,6,0,0,0,0,0,S2_steel
+Hostel_East_South,9,0,0,0,0,0,S2_plaster_white S2_roof_concrete
+Hostel_East_North,9,0,0,0,0,0,S2_plaster_white S2_roof_concrete
+Workshop,9,0,0,0,0,0,S2_plaster_white S2_roof_concrete
+Workshop_RedRoof,6,0,0,0,0,0,S2_concrete S2_court_clay
+North_Small_Building,6,0,0,0,0,0,S2_plaster_white S2_roof_concrete
+North_RedRoof_House,6,0,0,0,0,0,S2_concrete S2_court_clay
+Main_Gate,1043,732,0,0,0,0,S2_emblem S2_fence_maroon S2_glass S2_granite S2_iron S2_plaster_white S2_stone_cladding
+Institute_of_Legal_Studies,13681,10701,0,0,0,0,S2_concrete S2_glass S2_iron S2_plaster_white S2_plaster_yellow S2_red_panel S2_roof_concrete S2_solar_panel S2_steel S2_window_frame
+Grey_Academic_Block_B_number_unknown,15229,14049,0,0,0,0,S2_concrete S2_glass S2_iron S2_plaster_grey S2_plaster_white S2_red_panel S2_roof_concrete S2_solar_panel S2_steel S2_window_frame
+Gargi_Girls_Hostel,36644,30378,0,0,0,0,S2_glass S2_iron S2_plaster_weathered S2_plaster_white S2_red_panel S2_roof_concrete S2_teal_paint S2_window_frame
+Administrative_Block,10579,8650,0,0,0,0,S2_concrete S2_court_clay S2_glass S2_grass S2_green_roof_sheet S2_letter_white S2_plaster_admin_pale S2_red_panel S2_roof_concrete S2_steel S2_stone_cladding S2_window_frame
+Props_Kiosk_position_assumed,24,24,0,0,0,0,S2_glass S2_kiosk_pink S2_kiosk_red S2_kiosk_yellow
+Main_Gate_Detail,766,748,0,0,0,0,S2_concrete S2_fence_maroon S2_kerb_black S2_kerb_yellow S2_road_paint S2_steel
+Entrance_Improvements,3186,2062,0,0,0,0,S2_concrete S2_cream_white S2_glass S2_grass S2_letter_white S2_plaster_white S2_red_panel S2_roof_concrete S2_terracotta S2_window_frame
+Missing_Buildings,23004,22589,0,0,0,0,S2_banner_blue S2_beige_paint S2_concrete S2_glass S2_plaster_white S2_roof_concrete S2_window_frame

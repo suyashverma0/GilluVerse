@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lucknow Open World — SRMU University Campus</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-screen">
+    <div class="loader-card">
+      <div class="loader-badge">LUCKNOW · DEVA ROAD</div>
+      <h1>Shri Ramswaroop Memorial University</h1>
+      <p id="loading-status">Loading completed SRMU 3D Campus &amp; Gillu Mascot GLB…</p>
+      <div class="progress-bar"><div id="loading-progress"></div></div>
+    </div>
+  </div>
+
+  <!-- Top-Left: Location & Time/Weather HUD -->
+  <div id="hud-top-left" class="glass-panel">
+    <div class="location-row">
+      <span class="pulse-dot"></span>
+      <span id="location-name">Lucknow–Deva Road</span>
+    </div>
+    <div class="meta-row">
+      <span id="time-label">Daylight · 10:15 AM</span>
+      <span id="weather-label">Clear Sky</span>
+    </div>
+    <div class="controls-bar">
+      <button class="pill-btn active" data-tod="daylight">Day</button>
+      <button class="pill-btn" data-tod="sunset">Sunset</button>
+      <button class="pill-btn" data-tod="night">Night</button>
+      <button class="pill-btn" id="btn-rain">Rain</button>
+    </div>
+    <div class="controls-bar">
+      <span class="cam-label">Cam:</span>
+      <button class="pill-btn" data-cam="close">Close</button>
+      <button class="pill-btn active" data-cam="third">3rd Person</button>
+      <button class="pill-btn" data-cam="wide">Cinematic</button>
+    </div>
+    <div class="controls-bar">
+      <span class="cam-label">Blocks:</span>
+      <button class="pill-btn active" id="btn-approx">All Blocks: ON</button>
+    </div>
+    <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">
+      Source: SRMU_Campus_With_Gillu.glb (Stage 3 + Gillu)
+    </div>
+  </div>
+
+  <!-- Top-Right: Minimap & Compass -->
+  <div id="hud-top-right" class="glass-panel">
+    <canvas id="minimap" width="170" height="170"></canvas>
+    <div class="minimap-caption">SRMU Campus Radar</div>
+  </div>
+
+  <!-- Left: SRMU Missions Panel -->
+  <div id="hud-missions" class="glass-panel">
+    <div class="panel-header">
+      <span>SRMU Campus Missions</span>
+      <span id="mission-counter">0 / 5</span>
+    </div>
+    <div id="class-timer" class="timer-banner">Class starts in: <strong id="timer-value">02:30</strong></div>
+    <ul id="mission-list"></ul>
+  </div>
+
+  <!-- Bottom-Center: Interaction Prompt & Dialogue -->
+  <div id="interact-prompt" class="hidden">
+    Press <kbd>E</kbd> <span id="interact-text">Interact</span>
+  </div>
+
+  <div id="dialogue-box" class="glass-panel hidden">
+    <div id="dialogue-speaker">Aarav</div>
+    <div id="dialogue-text">Hey! Good to see you near the Central Lawn.</div>
+    <button id="dialogue-close" class="pill-btn">Continue [E]</button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container"></div>
+
+  <!-- Bottom-Right: Controls Hint -->
+  <div id="hud-controls" class="glass-panel">
+    <div><kbd>W A S D</kbd> Move · <kbd>Shift</kbd> Sprint · <kbd>Mouse</kbd> Orbit · <kbd>Wheel</kbd> Zoom</div>
+    <div><kbd>E</kbd> Interact · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Camera · <kbd>T</kbd> Time · <kbd>R</kbd> Rain</div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

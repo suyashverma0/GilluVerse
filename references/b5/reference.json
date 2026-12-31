@@ -1,0 +1,16 @@
+{
+  "name": "B5 Academic Block",
+  "verification_status": "APPROXIMATION_NO_OSM_POLYGON",
+  "verified": {
+    "role": "Institute of Agricultural Sciences & Technology, School of Polytechnic, workshops & labs (rooms up to 5th/6th floor referenced, e.g., B5605)",
+    "source": "https://srmu.ac.in/"
+  },
+  "unverified_approximations": [
+    "Exact building footprint polygon (missing in OSM)",
+    "Exact floor count & agricultural farm plot boundaries"
+  ],
+  "photos_needed": [
+    "Front facade of B5 showing number of storeys",
+    "Adjacent agricultural research plots"
+  ]
+}

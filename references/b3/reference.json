@@ -1,0 +1,16 @@
+{
+  "name": "B3 Academic Block",
+  "verification_status": "APPROXIMATION_NO_OSM_POLYGON",
+  "verified": {
+    "role": "Pharmacy, Architecture & Planning, Education & Research, dedicated library setup",
+    "source": "https://srmu.ac.in/"
+  },
+  "unverified_approximations": [
+    "Exact building footprint polygon & rotation (missing in OSM)",
+    "Exact height / floor count & window grid"
+  ],
+  "photos_needed": [
+    "Front facade photo with B3 signage",
+    "Courtyard/rear view"
+  ]
+}

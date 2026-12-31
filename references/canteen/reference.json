@@ -1,0 +1,15 @@
+{
+  "name": "Campus Canteen / Cafeteria",
+  "verification_status": "APPROXIMATION_NO_OSM_POLYGON",
+  "verified": {
+    "role": "Spacious central cafeteria/canteen & food kiosks serving students across campus",
+    "source": "https://srmu.ac.in/"
+  },
+  "unverified_approximations": [
+    "Exact building footprint, roof structure, and seating layout",
+    "Exact signboard colors & adjacent food kiosk positions"
+  ],
+  "photos_needed": [
+    "Wide exterior shot of Canteen building & seating area"
+  ]
+}

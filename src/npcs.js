@@ -1,0 +1,168 @@
+import * as THREE from 'three';
+import { createCharacterMesh } from './player.js';
+import { samplePolyline } from './road_builder.js';
+
+const SHIRT_COLORS = [0xef4444, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xec4899, 0x06b6d4, 0xf97316, 0xe2e8f0];
+
+export class StudentSimulation {
+  constructor(scene) {
+    this.scene = scene;
+    this.walkers = [];
+    this.hangouts = [];
+    this.namedNPCs = {};
+
+    this._spawnWalkingStudents();
+    this._spawnGroupStudents();
+    this._spawnNamedMissionNPCs();
+  }
+
+  _spawnWalkingStudents() {
+    // Verified open road lanes inside SRMU_Campus_With_Gillu.glb
+    const routes = [
+      // East lane of entrance avenue past Gillu platform toward Legal Studies
+      [
+        [77.8, 200.0],
+        [72.0, 178.0],
+        [69.6, 162.5],
+        [66.0, 140.0],
+        [59.0, 112.0],
+        [49.0, 78.0],
+      ],
+      // West lane of entrance avenue past Gillu platform
+      [
+        [75.8, 198.0],
+        [66.2, 175.0],
+        [60.0, 162.5],
+        [56.5, 140.0],
+        [48.0, 110.0],
+      ],
+      // Central road past Admin Forecourt
+      [
+        [58.0, 168.0],
+        [46.0, 164.0],
+        [42.0, 156.0],
+        [48.0, 148.0],
+      ],
+      // Road outside Institute of Legal Studies toward Nescafé Kiosk
+      [
+        [24.0, 39.0],
+        [36.0, 38.0],
+        [48.0, 36.0],
+        [54.0, 33.0],
+      ],
+    ];
+
+    for (let i = 0; i < 14; i++) {
+      const pts = routes[i % routes.length];
+      const color = SHIRT_COLORS[i % SHIRT_COLORS.length];
+      const rig = createCharacterMesh(color, 0x1e293b, i % 3 !== 0);
+      const t = (i * 0.23) % 1;
+      const s = samplePolyline(pts, t);
+      rig.root.position.set(s.x, 0, s.z);
+      this.scene.add(rig.root);
+
+      this.walkers.push({
+        rig,
+        pts,
+        t,
+        dir: i % 2 === 0 ? 1 : -1,
+        speed: 0.035 + (i % 4) * 0.008,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  _spawnGroupStudents() {
+    // Student hangout groups in open paved areas of SRMU_Campus_With_Gillu.glb
+    const clusters = [
+      { cx: 68.5, cz: 170.5, count: 3 },  // Gillu Mascot Plaza
+      { cx: 43.0, cz: 168.5, count: 3 },  // Admin Forecourt
+      { cx: 52.0, cz: 34.0, count: 3 },   // Nescafé Campus Kiosk
+      { cx: 28.0, cz: 40.0, count: 3 },   // Institute of Legal Studies Plaza
+    ];
+
+    let idx = 0;
+    for (const cl of clusters) {
+      for (let i = 0; i < cl.count; i++) {
+        const ang = (i / cl.count) * Math.PI * 2;
+        const rig = createCharacterMesh(SHIRT_COLORS[(idx + 2) % SHIRT_COLORS.length], 0x334155, i % 2 === 0);
+        rig.root.position.set(cl.cx + Math.cos(ang) * 1.4, 0, cl.cz + Math.sin(ang) * 1.4);
+        rig.root.rotation.y = Math.atan2(-Math.cos(ang), -Math.sin(ang));
+        this.scene.add(rig.root);
+        this.hangouts.push({ rig, phase: Math.random() * Math.PI * 2 });
+        idx++;
+      }
+    }
+  }
+
+  _spawnNamedMissionNPCs() {
+    // Friend: Aarav (standing beside the Gillu mascot statue on the plaza)
+    const aarav = createCharacterMesh(0x22c55e, 0x0f172a, true);
+    aarav.root.position.set(68.4, 0, 166.5);
+    aarav.root.rotation.y = -0.35;
+    this.scene.add(aarav.root);
+    this._addBeacon(aarav.root, 0x22c55e);
+    this.namedNPCs.aarav = aarav;
+
+    // Lost Fresher: Riya (just inside the SRMU Main Gate)
+    const riya = createCharacterMesh(0xec4899, 0x1e293b, true);
+    riya.root.position.set(73.2, 0, 194.2);
+    riya.root.rotation.y = 0.25;
+    this.scene.add(riya.root);
+    this._addBeacon(riya.root, 0xf59e0b);
+    this.namedNPCs.riya = riya;
+
+    // Nescafé Kiosk Counter Vendor
+    const vendor = createCharacterMesh(0xf59e0b, 0x451a03, false);
+    vendor.root.position.set(52.4, 0, 31.8);
+    vendor.root.rotation.y = 0;
+    this.scene.add(vendor.root);
+    this.namedNPCs.vendor = vendor;
+  }
+
+  _addBeacon(parent, color) {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.45, 0.62, 20),
+      new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.06;
+    parent.add(ring);
+  }
+
+  update(dt, elapsed, followPlayerPos = null, riyaFollowing = false) {
+    for (const w of this.walkers) {
+      w.t += w.dir * w.speed * dt;
+      if (w.t >= 1) { w.t = 1; w.dir = -1; }
+      if (w.t <= 0) { w.t = 0; w.dir = 1; }
+      const s = samplePolyline(w.pts, w.t);
+      w.rig.root.position.set(s.x, 0, s.z);
+      w.rig.root.rotation.y = w.dir > 0 ? s.angle : s.angle + Math.PI;
+      w.phase += dt * 7.5;
+      const sw = Math.sin(w.phase) * 0.52;
+      w.rig.leftLeg.rotation.x = sw;
+      w.rig.rightLeg.rotation.x = -sw;
+      w.rig.leftArm.rotation.x = -sw * 0.7;
+      w.rig.rightArm.rotation.x = sw * 0.7;
+    }
+
+    for (const h of this.hangouts) {
+      h.rig.rightArm.rotation.x = -0.35 + Math.sin(elapsed * 2.4 + h.phase) * 0.2;
+    }
+
+    if (riyaFollowing && followPlayerPos) {
+      const riya = this.namedNPCs.riya;
+      const target = new THREE.Vector3(followPlayerPos.x + 1.4, 0, followPlayerPos.z + 1.2);
+      const delta = new THREE.Vector3().subVectors(target, riya.root.position);
+      const d = delta.length();
+      if (d > 1.2) {
+        delta.normalize();
+        riya.root.position.addScaledVector(delta, 5.6 * dt);
+        riya.root.rotation.y = Math.atan2(delta.x, delta.z);
+        const sw = Math.sin(elapsed * 9) * 0.5;
+        riya.leftLeg.rotation.x = sw;
+        riya.rightLeg.rotation.x = -sw;
+      }
+    }
+  }
+}

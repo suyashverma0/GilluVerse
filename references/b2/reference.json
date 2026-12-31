@@ -1,0 +1,17 @@
+{
+  "name": "B2 Academic Block",
+  "verification_status": "APPROXIMATION_NO_OSM_POLYGON",
+  "verified": {
+    "role": "Centralized library hub space, classrooms, and academic departments",
+    "source": "https://srmu.ac.in/"
+  },
+  "unverified_approximations": [
+    "Exact building footprint polygon & rotation (missing in OSM)",
+    "Exact height / floor count & facade color pattern",
+    "Exact placement relative to B1 and central roundabout"
+  ],
+  "photos_needed": [
+    "Front facade photo with B2 signage",
+    "Entrance lobby angle"
+  ]
+}

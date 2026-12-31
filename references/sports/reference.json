@@ -1,0 +1,14 @@
+{
+  "name": "Sports Complex & Grounds",
+  "verification_status": "APPROXIMATION_NO_OSM_POLYGON",
+  "verified": {
+    "role": "Outdoor grounds for cricket/football, basketball, volleyball, badminton & indoor gaming",
+    "source": "https://srmu.ac.in/"
+  },
+  "unverified_approximations": [
+    "Exact pitch boundaries, court markings, and pavilion/bleacher locations"
+  ],
+  "photos_needed": [
+    "Wide ground photo showing basketball court & cricket/football field"
+  ]
+}

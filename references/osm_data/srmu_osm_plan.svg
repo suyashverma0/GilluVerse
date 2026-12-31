@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="960" viewBox="0 0 900 960" style="background:#0f172a;font-family:sans-serif">
+<text x="20" y="30" fill="#f8fafc" font-size="18" font-weight="bold">SRMU Lucknow — Verified OpenStreetMap Road &amp; Gate Plan (ODbL 1.0)</text>
+<text x="20" y="52" fill="#94a3b8" font-size="12">Origin (0,0): 26.951515°N, 81.098317°E (OSM node 13040618502) | Scale: 1 unit = 1 meter</text>
+<polyline points="223.2,1007.7 112.4,932.5 24.5,882.8" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="-23.9,495.9 22.7,415.1" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="657.6,778.7 642.7,784.7 620.7,793.6 519.9,834.2 447.7,866.8 372.8,909.3 223.2,1007.7" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="611.1,769.4 609.0,764.1 602.5,747.5 596.8,728.3 584.2,683.4 563.5,642.0 539.2,608.7 522.4,591.0 505.8,578.8 475.8,561.9 470.4,559.4 428.9,540.6 426.2,539.4 408.1,527.4 404.2,524.8 394.5,513.4" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="509.8" y="574.8" fill="#cbd5e1" font-size="9">6681</text>
+<polyline points="394.5,513.4 413.5,520.4 415.0,521.2 436.4,531.6 463.4,544.7 476.4,551.3 518.8,573.1 533.3,584.7 556.2,610.1 574.2,636.4 576.8,640.1 594.2,676.4 608.2,711.6 612.6,723.6 616.9,733.8 628.6,756.8 630.4,761.3" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="560.2" y="606.1" fill="#cbd5e1" font-size="9">6682</text>
+<polyline points="552.5,733.2 548.0,734.9 543.1,735.3 538.3,734.4 534.1,732.4 531.0,729.3 529.3,725.6 529.2,721.7 530.7,718.0 533.6,714.9 537.6,712.7 542.3,711.6 547.2,711.8 551.7,713.2 555.5,715.8 558.0,719.2 559.0,723.1 558.8,725.4 558.3,727.0 556.1,730.5 552.5,733.2" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="541.6" y="708.7" fill="#cbd5e1" font-size="9">6683</text>
+<polyline points="558.8,725.4 596.8,728.3 612.6,723.6" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="600.8" y="724.3" fill="#cbd5e1" font-size="9">6684</text>
+<polyline points="574.2,636.4 563.5,642.0" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="567.5" y="638.0" fill="#cbd5e1" font-size="9">6685</text>
+<polyline points="476.4,551.3 470.4,559.4" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="474.4" y="555.4" fill="#cbd5e1" font-size="9">6686</text>
+<polyline points="436.4,531.6 428.9,540.6" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="432.9" y="536.6" fill="#cbd5e1" font-size="9">6687</text>
+<polyline points="408.1,527.4 415.0,521.2" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="419.0" y="517.2" fill="#cbd5e1" font-size="9">6688</text>
+<polyline points="531.0,729.3 501.5,735.3 491.2,735.7 474.5,732.1 457.4,720.8 452.1,713.4 448.9,696.9 452.8,680.5 463.0,668.8 482.8,657.4 497.2,651.4 517.7,649.7 549.9,649.5 553.2,651.1 554.5,655.2 556.2,690.8" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="467.0" y="664.8" fill="#cbd5e1" font-size="9">6689</text>
+<polyline points="476.4,551.3 484.0,545.1 495.8,542.7 552.4,542.4 585.3,540.6 609.6,536.3 625.4,529.9 639.9,519.1 646.1,506.3" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="589.3" y="536.6" fill="#cbd5e1" font-size="9">6690</text>
+<polyline points="436.4,531.6 464.9,509.0 488.2,498.8 514.3,492.5 519.3,489.6 524.3,484.1 537.9,450.1 536.0,445.8 532.7,441.8 475.2,423.5 470.4,423.8 466.1,426.2 436.9,448.1 428.8,462.2 420.3,479.5 417.3,502.3 415.0,521.2" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="536.7" y="437.8" fill="#cbd5e1" font-size="9">6691</text>
+<polyline points="394.5,513.4 353.1,484.3 294.2,442.9 282.8,434.9 251.0,406.7 228.3,368.5 208.7,308.0 193.8,279.1 178.4,245.5 167.5,210.1 165.1,189.4 167.0,171.8 177.1,157.8 180.6,155.3 195.5,146.0 229.7,136.1 240.4,135.8 250.2,136.8 370.9,168.1 385.6,172.3 396.2,177.7 410.4,186.6 424.3,199.1 426.6,203.1 426.7,208.3 417.0,231.4" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="184.6" y="151.3" fill="#cbd5e1" font-size="9">6692</text>
+<polyline points="408.1,527.4 370.1,562.3 346.7,583.8 275.4,649.2 268.2,651.5" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350.7" y="579.8" fill="#cbd5e1" font-size="9">6693</text>
+<polyline points="294.2,442.9 210.9,510.4 199.0,520.1 184.5,530.4 168.7,539.6 158.2,549.6 141.7,572.9 141.3,577.5 146.1,582.3 251.5,650.4 260.6,652.5 268.2,651.5" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="145.7" y="568.9" fill="#cbd5e1" font-size="9">6694</text>
+<polyline points="268.2,651.5 276.2,668.7 276.2,689.3 271.7,703.7 257.5,724.7" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="280.2" y="685.3" fill="#cbd5e1" font-size="9">6695</text>
+<polyline points="370.1,562.3 412.4,629.6 439.4,669.6 443.5,674.3 448.9,678.0 452.8,680.5" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="447.5" y="670.3" fill="#cbd5e1" font-size="9">6696</text>
+<polyline points="353.1,484.3 276.0,548.3 274.8,552.2 275.1,556.8 294.0,579.1 301.1,580.2 310.1,578.8 326.7,570.3 331.5,570.4 346.7,583.8" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="305.1" y="576.2" fill="#cbd5e1" font-size="9">6697</text>
+<polyline points="317.6,272.2 228.3,368.5" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="232.3" y="364.5" fill="#cbd5e1" font-size="9">6698</text>
+<polyline points="70.4,105.8 140.6,151.2 143.0,151.7 145.8,151.5 148.2,150.3 159.4,140.7 207.5,91.9" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="149.8" y="147.5" fill="#cbd5e1" font-size="9">6699</text>
+<polyline points="159.4,140.7 180.6,155.3" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="184.6" y="151.3" fill="#cbd5e1" font-size="9">6700</text>
+<polyline points="250.2,136.8 297.8,26.9" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="301.8" y="22.9" fill="#cbd5e1" font-size="9">6701</text>
+<polyline points="620.7,793.6 611.1,769.4" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="615.1" y="765.4" fill="#cbd5e1" font-size="9">6702</text>
+<polyline points="630.4,761.3 642.7,784.7" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="646.7" y="780.7" fill="#cbd5e1" font-size="9">6703</text>
+<polyline points="612.6,723.6 663.5,700.0" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="667.5" y="696.0" fill="#cbd5e1" font-size="9">6704</text>
+<polyline points="143.5,461.1 210.9,510.4" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="214.9" y="506.4" fill="#cbd5e1" font-size="9">6705</text>
+<circle cx="544.1" cy="723.5" r="14" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="4,2"/>
+<text x="562.1" y="727.5" fill="#4ade80" font-size="11">Roundabout (way 1362556683, Ø18.54m)</text>
+<circle cx="609.0" cy="764.1" r="5" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+<circle cx="628.6" cy="756.8" r="5" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+<text x="630.8" y="776.4" fill="#fca5a5" font-size="11" font-weight="bold">Main Gate Nodes (span 13.39m)</text>
+<circle cx="546.4" cy="729.6" r="4" fill="#a855f7"/>
+<rect x="20" y="900" width="520" height="40" rx="6" fill="#1e293b"/>
+<text x="34" y="924" fill="#f59e0b" font-size="12">━ MDR88C (Lucknow–Deva Rd)</text>
+<text x="215" y="924" fill="#38bdf8" font-size="12">━ SRMU Service Roads (OSM)</text>
+<text x="405" y="924" fill="#ef4444" font-size="12">● Gate Nodes</text>
+</svg>

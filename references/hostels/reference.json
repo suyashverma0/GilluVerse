@@ -1,0 +1,15 @@
+{
+  "name": "Boys' & Girls' Hostels",
+  "verification_status": "APPROXIMATION_NO_OSM_POLYGON",
+  "verified": {
+    "role": "Separate residential hostel complexes on campus with mess, Wi-Fi, common rooms, gym, and 24/7 security",
+    "source": "https://srmu.ac.in/"
+  },
+  "unverified_approximations": [
+    "Exact wing footprints along northern service roads (ways 1362556692\u20131362556701)",
+    "Exact floor count, balcony layout, and perimeter wall gates"
+  ],
+  "photos_needed": [
+    "Exterior photo of Boys' & Girls' hostel buildings"
+  ]
+}
