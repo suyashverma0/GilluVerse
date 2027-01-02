@@ -309,38 +309,106 @@ export class PlayerController {
     this.pitch = 0.18;
     this.camMode = 'third';
     this.currentDist = CAM_PRESETS.third.dist;
-    this.customDistOffset = 0;
+    this.targetDist = CAM_PRESETS.third.dist;
     this.walkPhase = 0;
     this.isDragging = false;
+    this.isPointerLocked = false;
+    this.lastMouseX = null;
+    this.lastMouseY = null;
+
+    const canvas = document.querySelector('#canvas-container canvas');
+    const lookSensitivity = 0.0042;
+    const dragSensitivity = 0.0052;
+
+    const applyLookDelta = (dx, dy, sens) => {
+      if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+      // Moving mouse right (dx > 0) pans camera right; moving left (dx < 0) pans left
+      this.yaw -= dx * sens;
+      // Moving mouse down raises pitch (looks downward); moving up looks upward
+      this.pitch = THREE.MathUtils.clamp(this.pitch + dy * sens * 0.8, -0.10, 0.98);
+    };
 
     window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
       this.keys[e.code] = true;
     });
     window.addEventListener('keyup', (e) => {
       this.keys[e.code] = false;
     });
-    window.addEventListener('mousedown', (e) => {
-      if (e.target.tagName === 'CANVAS') this.isDragging = true;
+    window.addEventListener('blur', () => {
+      this.keys = {};
+      this.isDragging = false;
     });
+
+    // Pointer lock tracking for true 360° game camera control
+    document.addEventListener('pointerlockchange', () => {
+      this.isPointerLocked = document.pointerLockElement === canvas;
+      this.lastMouseX = null;
+      this.lastMouseY = null;
+    });
+
+    // Click canvas to lock mouse for seamless 360° look (Esc unlocks); drag also works anytime
+    if (canvas) {
+      canvas.addEventListener('click', () => {
+        if (!this.isPointerLocked && canvas.requestPointerLock) {
+          canvas.requestPointerLock();
+        }
+      });
+      canvas.addEventListener('mousedown', (e) => {
+        if (e.button === 0 || e.button === 2) {
+          this.isDragging = true;
+          this.lastMouseX = e.clientX;
+          this.lastMouseY = e.clientY;
+        }
+      });
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+
     window.addEventListener('mouseup', () => {
       this.isDragging = false;
     });
+
+    // Smooth camera pan on ANY mouse movement over the canvas (works locked, dragged, or hovering!)
     window.addEventListener('mousemove', (e) => {
-      if (!this.isDragging) return;
-      this.yaw -= e.movementX * 0.005;
-      this.pitch = THREE.MathUtils.clamp(this.pitch + e.movementY * 0.004, -0.08, 0.92);
+      const overCanvas = this.isPointerLocked || this.isDragging || (canvas && e.target === canvas);
+      if (!overCanvas) {
+        this.lastMouseX = null;
+        this.lastMouseY = null;
+        return;
+      }
+
+      let dx = e.movementX;
+      let dy = e.movementY;
+      // Fallback for browsers/trackpads that send zero movementX/Y outside pointer lock
+      if (!this.isPointerLocked && (dx === 0 && dy === 0) && this.lastMouseX !== null) {
+        dx = e.clientX - this.lastMouseX;
+        dy = e.clientY - this.lastMouseY;
+      }
+      this.lastMouseX = e.clientX;
+      this.lastMouseY = e.clientY;
+
+      // Ignore huge jump spikes when entering canvas
+      if (Math.abs(dx) > 120 || Math.abs(dy) > 120) return;
+
+      const sens = this.isPointerLocked ? lookSensitivity : this.isDragging ? dragSensitivity : lookSensitivity * 0.72;
+      applyLookDelta(dx, dy, sens);
     });
+
+    // Scroll wheel forward (deltaY < 0) = zoom IN; backward (deltaY > 0) = zoom OUT
     window.addEventListener('wheel', (e) => {
-      if (e.target.tagName !== 'CANVAS') return;
-      this.customDistOffset = THREE.MathUtils.clamp(this.customDistOffset + e.deltaY * 0.015, -2.5, 42.0);
-    }, { passive: true });
+      e.preventDefault();
+      const step = Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 140) * Math.max(0.016, this.targetDist * 0.0020);
+      this.targetDist = THREE.MathUtils.clamp(this.targetDist + step, 1.8, 65.0);
+    }, { passive: false });
   }
 
   setCameraMode(mode) {
     if (!CAM_PRESETS[mode]) return;
     this.camMode = mode;
     this.pitch = CAM_PRESETS[mode].pitch;
-    this.customDistOffset = 0;
+    this.targetDist = CAM_PRESETS[mode].dist;
   }
 
   get position() {
@@ -384,12 +452,13 @@ export class PlayerController {
     const speed = this.keys['ShiftLeft'] || this.keys['ShiftRight'] ? 11.5 : 6.2;
 
     if (moving) {
+      // Camera-basis movement: W = into screen, S = back, D = screen right, A = screen left
       const forward = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
-      const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+      const right = new THREE.Vector3(-Math.cos(this.yaw), 0, Math.sin(this.yaw));
       const moveDir = new THREE.Vector3()
         .addScaledVector(forward, f)
-        .addScaledVector(right, -s)
-        .normalize();
+        .addScaledVector(right, s);
+      if (moveDir.lengthSq() > 1e-6) moveDir.normalize();
 
       const nx = this.rig.root.position.x + moveDir.x * speed * dt;
       const nz = this.rig.root.position.z + moveDir.z * speed * dt;
@@ -397,8 +466,12 @@ export class PlayerController {
       if (this._canMoveTo(nx, this.rig.root.position.z)) this.rig.root.position.x = nx;
       if (this._canMoveTo(this.rig.root.position.x, nz)) this.rig.root.position.z = nz;
 
+      // Smooth shortest-arc character rotation toward movement direction
       const targetRot = Math.atan2(moveDir.x, moveDir.z);
-      this.rig.root.rotation.y = targetRot;
+      let deltaAngle = targetRot - this.rig.root.rotation.y;
+      while (deltaAngle > Math.PI) deltaAngle -= Math.PI * 2;
+      while (deltaAngle < -Math.PI) deltaAngle += Math.PI * 2;
+      this.rig.root.rotation.y += deltaAngle * Math.min(1, dt * 12);
 
       this.walkPhase += dt * (speed * 1.6);
       const swing = Math.sin(this.walkPhase) * 0.6;
@@ -419,12 +492,16 @@ export class PlayerController {
       if (this.rig.headGroup) {
         this.rig.headGroup.rotation.x *= 0.85;
       }
+      // When idle, gently align character facing toward camera view yaw so panning feels connected
+      let idleDelta = this.yaw - this.rig.root.rotation.y;
+      while (idleDelta > Math.PI) idleDelta -= Math.PI * 2;
+      while (idleDelta < -Math.PI) idleDelta += Math.PI * 2;
+      this.rig.root.rotation.y += idleDelta * Math.min(1, dt * 4.5);
     }
 
-    // Smooth camera orbit positioning (supports scroll-wheel zoom)
+    // Crisp camera orbit & scroll-wheel zoom
     const preset = CAM_PRESETS[this.camMode];
-    const targetDist = Math.max(2.6, preset.dist + this.customDistOffset);
-    this.currentDist = THREE.MathUtils.lerp(this.currentDist, targetDist, 0.12);
+    this.currentDist = THREE.MathUtils.lerp(this.currentDist, this.targetDist, 0.22);
 
     const lookTarget = new THREE.Vector3(
       this.rig.root.position.x,
@@ -433,7 +510,7 @@ export class PlayerController {
     );
     const camOffset = new THREE.Vector3(
       -Math.sin(this.yaw) * Math.cos(this.pitch) * this.currentDist,
-      Math.sin(this.pitch) * this.currentDist + preset.height * 0.35,
+      Math.sin(this.pitch) * this.currentDist + preset.height * 0.30,
       -Math.cos(this.yaw) * Math.cos(this.pitch) * this.currentDist
     );
     this.camera.position.copy(lookTarget).add(camOffset);
