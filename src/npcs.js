@@ -2,7 +2,11 @@ import * as THREE from 'three';
 import { createCharacterMesh } from './player.js';
 import { samplePolyline } from './road_builder.js';
 
-const SHIRT_COLORS = [0xef4444, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xec4899, 0x06b6d4, 0xf97316, 0xe2e8f0];
+const SHIRT_COLORS = [0xc0392b, 0x0e7490, 0xd97706, 0x4f46e5, 0xbe185d, 0x0f766e, 0xea580c, 0x334155];
+const PANTS_COLORS = [0x1e3a5f, 0x263238, 0x374151, 0x475569, 0x5c4b37];
+const SKIN_TONES = [0xd89f74, 0xc98b60, 0xe1ae86, 0xb87a52, 0xd1936a];
+const HAIR_COLORS = [0x181310, 0x2a1d15, 0x111113, 0x342318];
+const SHIRT_STYLES = ['polo', 'stripe', 'solid'];
 
 export class StudentSimulation {
   constructor(scene) {
@@ -55,7 +59,14 @@ export class StudentSimulation {
     for (let i = 0; i < 14; i++) {
       const pts = routes[i % routes.length];
       const color = SHIRT_COLORS[i % SHIRT_COLORS.length];
-      const rig = createCharacterMesh(color, 0x1e293b, i % 3 !== 0);
+      const pants = PANTS_COLORS[i % PANTS_COLORS.length];
+      const rig = createCharacterMesh(color, pants, i % 3 !== 0, {
+        skinColor: SKIN_TONES[i % SKIN_TONES.length],
+        hairColor: HAIR_COLORS[i % HAIR_COLORS.length],
+        shirtStyle: SHIRT_STYLES[i % SHIRT_STYLES.length],
+        hasBeard: i % 4 === 0,
+        seed: 200 + i * 17,
+      });
       const t = (i * 0.23) % 1;
       const s = samplePolyline(pts, t);
       rig.root.position.set(s.x, 0, s.z);
@@ -85,7 +96,17 @@ export class StudentSimulation {
     for (const cl of clusters) {
       for (let i = 0; i < cl.count; i++) {
         const ang = (i / cl.count) * Math.PI * 2;
-        const rig = createCharacterMesh(SHIRT_COLORS[(idx + 2) % SHIRT_COLORS.length], 0x334155, i % 2 === 0);
+        const rig = createCharacterMesh(
+          SHIRT_COLORS[(idx + 2) % SHIRT_COLORS.length],
+          PANTS_COLORS[idx % PANTS_COLORS.length],
+          i % 2 === 0,
+          {
+            skinColor: SKIN_TONES[idx % SKIN_TONES.length],
+            hairColor: HAIR_COLORS[idx % HAIR_COLORS.length],
+            shirtStyle: SHIRT_STYLES[(idx + 1) % SHIRT_STYLES.length],
+            seed: 500 + idx * 13,
+          }
+        );
         rig.root.position.set(cl.cx + Math.cos(ang) * 1.4, 0, cl.cz + Math.sin(ang) * 1.4);
         rig.root.rotation.y = Math.atan2(-Math.cos(ang), -Math.sin(ang));
         this.scene.add(rig.root);
@@ -97,7 +118,14 @@ export class StudentSimulation {
 
   _spawnNamedMissionNPCs() {
     // Friend: Aarav (standing beside the Gillu mascot statue on the plaza)
-    const aarav = createCharacterMesh(0x22c55e, 0x0f172a, true);
+    const aarav = createCharacterMesh(0x16a34a, 0x1e3a5f, true, {
+      skinColor: 0xd49468,
+      hairColor: 0x1b1512,
+      shirtStyle: 'polo',
+      hasBeard: true,
+      bagColor: 0x1f2937,
+      seed: 901,
+    });
     aarav.root.position.set(68.4, 0, 166.5);
     aarav.root.rotation.y = -0.35;
     this.scene.add(aarav.root);
@@ -105,7 +133,15 @@ export class StudentSimulation {
     this.namedNPCs.aarav = aarav;
 
     // Lost Fresher: Riya (just inside the SRMU Main Gate)
-    const riya = createCharacterMesh(0xec4899, 0x1e293b, true);
+    const riya = createCharacterMesh(0xdb2777, 0x334155, true, {
+      skinColor: 0xe2ae87,
+      hairColor: 0x1a1310,
+      shirtStyle: 'stripe',
+      hasBeard: false,
+      bagColor: 0x3f1d2e,
+      shoeAccent: '#ec4899',
+      seed: 902,
+    });
     riya.root.position.set(73.2, 0, 194.2);
     riya.root.rotation.y = 0.25;
     this.scene.add(riya.root);
@@ -113,7 +149,13 @@ export class StudentSimulation {
     this.namedNPCs.riya = riya;
 
     // Nescafé Kiosk Counter Vendor
-    const vendor = createCharacterMesh(0xf59e0b, 0x451a03, false);
+    const vendor = createCharacterMesh(0xd97706, 0x292524, false, {
+      skinColor: 0xc88a5e,
+      hairColor: 0x141110,
+      shirtStyle: 'polo',
+      hasBeard: true,
+      seed: 903,
+    });
     vendor.root.position.set(52.4, 0, 31.8);
     vendor.root.rotation.y = 0;
     this.scene.add(vendor.root);

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { upgradeGLBMaterial } from './map_textures.js';
 
 export const CAMPUS_GLB_URL = './SRMU_3D_Campus/Exports/GLB/SRMU_Campus_With_Gillu.glb';
 
@@ -228,22 +229,13 @@ export function loadSRMUCampusGLB(scene, renderer, atmosphere, onProgress) {
             massingObjects.push(obj);
           }
 
-          // Upgrade textures & register wet road materials without overwriting original look
+          // Upgrade textures & flat untextured materials in memory (never touches the GLB on disk!)
           const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
           for (const m of mats) {
             if (!m || upgradedMats.has(m.uuid)) continue;
             upgradedMats.add(m.uuid);
 
-            if (m.map) {
-              m.map.anisotropy = maxAniso;
-              m.map.needsUpdate = true;
-            }
-            if (m.normalMap) {
-              m.normalMap.anisotropy = maxAniso;
-            }
-            if (m.roughnessMap) {
-              m.roughnessMap.anisotropy = maxAniso;
-            }
+            upgradeGLBMaterial(m, maxAniso);
 
             // Ensure banners & thin architectural details render cleanly from both sides
             const mn = (m.name || '').toLowerCase();
@@ -253,7 +245,7 @@ export function loadSRMUCampusGLB(scene, renderer, atmosphere, onProgress) {
 
             // Keep crisp reflection balance under ACES tone mapping
             if (m.envMapIntensity !== undefined) {
-              m.envMapIntensity = mn.includes('glass') ? 1.45 : 0.65;
+              m.envMapIntensity = mn.includes('glass') ? 1.75 : mn.includes('solar') ? 1.65 : mn.includes('steel') ? 1.25 : 0.72;
             }
 
             // Register road & paver materials for Rain Mode wet reflections

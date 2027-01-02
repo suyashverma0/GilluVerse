@@ -1,62 +1,282 @@
 import * as THREE from 'three';
+import {
+  createSkinTexture,
+  createFaceTexture,
+  createHairTexture,
+  createFabricTexture,
+  createDenimTexture,
+  createBackpackTexture,
+  createShoeTexture,
+} from './character_textures.js';
 
-export function createCharacterMesh(shirtColor = 0x2563eb, pantsColor = 0x1e293b, hasBag = true) {
+// Cache shared skin/shoe/hair textures across identical presets so NPCs spawn fast
+const _texCache = new Map();
+function cached(key, fn) {
+  if (!_texCache.has(key)) _texCache.set(key, fn());
+  return _texCache.get(key);
+}
+
+/**
+ * Builds a textured, sculpted human character with realistic skin, face, hair,
+ * cotton shirt/polo, denim/chino trousers, belt, sneakers, and ripstop backpack.
+ */
+export function createCharacterMesh(shirtColor = 0x2563eb, pantsColor = 0x1e293b, hasBag = true, opts = {}) {
   const root = new THREE.Group();
+  const skinHex = opts.skinColor ?? 0xd5966a;
+  const hairHex = opts.hairColor ?? 0x1b1512;
+  const style = opts.shirtStyle ?? 'polo';
+  const hasBeard = opts.hasBeard ?? false;
+  const seed = opts.seed ?? ((shirtColor ^ pantsColor) & 0xffff);
+  const shoeAccent = opts.shoeAccent ?? ('#' + new THREE.Color(shirtColor).getHexString());
 
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99b72, roughness: 0.7 });
-  const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.75 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.85 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.85 });
+  const skinTex = cached(`skin_${skinHex}`, () => createSkinTexture(skinHex, 101));
+  const faceTex = cached(`face_${skinHex}_${hasBeard ? 1 : 0}`, () =>
+    createFaceTexture(skinHex, opts.irisColor ?? '#2c1e14', opts.lipColor ?? '#a4574f', hasBeard, 202 + (hasBeard ? 7 : 0))
+  );
+  const hairTex = cached(`hair_${hairHex}`, () => createHairTexture(hairHex, 303));
+  const shirtTex = cached(`shirt_${shirtColor}_${style}`, () => createFabricTexture(shirtColor, style, seed + 11));
+  const pantsTex = cached(`pants_${pantsColor}`, () => createDenimTexture(pantsColor, seed + 29));
+  const bagTex = cached(`bag_${opts.bagColor ?? 0x1b2432}`, () => createBackpackTexture(opts.bagColor ?? 0x1b2432));
+  const shoeTex = cached(`shoe_${shoeAccent}`, () => createShoeTexture(shoeAccent));
 
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.26), shirtMat);
+  const skinMat = new THREE.MeshStandardMaterial({
+    map: skinTex.map,
+    bumpMap: skinTex.bumpMap,
+    bumpScale: 0.004,
+    roughness: 0.62,
+    metalness: 0.0,
+  });
+  const faceMat = new THREE.MeshStandardMaterial({
+    map: faceTex,
+    bumpMap: skinTex.bumpMap,
+    bumpScale: 0.003,
+    roughness: 0.58,
+    metalness: 0.0,
+  });
+  const shirtMat = new THREE.MeshStandardMaterial({
+    map: shirtTex.map,
+    bumpMap: shirtTex.bumpMap,
+    bumpScale: 0.012,
+    roughness: 0.84,
+    metalness: 0.0,
+  });
+  const pantsMat = new THREE.MeshStandardMaterial({
+    map: pantsTex.map,
+    bumpMap: pantsTex.bumpMap,
+    bumpScale: 0.016,
+    roughness: 0.88,
+    metalness: 0.0,
+  });
+  const hairMat = new THREE.MeshStandardMaterial({
+    map: hairTex.map,
+    bumpMap: hairTex.bumpMap,
+    bumpScale: 0.018,
+    roughness: 0.68,
+    metalness: 0.06,
+  });
+  const shoeMat = new THREE.MeshStandardMaterial({
+    map: shoeTex,
+    roughness: 0.68,
+    metalness: 0.02,
+  });
+  const beltMat = new THREE.MeshStandardMaterial({ color: 0x2a1f18, roughness: 0.5, metalness: 0.1 });
+  const buckleMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+
+  // Torso (rounded tapered capsule/cylinder profile instead of a sharp cube!)
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.18, 0.56, 18), shirtMat);
+  torso.scale.set(1.08, 1.0, 0.68);
   torso.position.y = 1.15;
   torso.castShadow = true;
+  torso.receiveShadow = true;
   root.add(torso);
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), skinMat);
-  head.position.y = 1.64;
+  // Rounded chest/shoulder yoke
+  const shoulders = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.26, 8, 16), shirtMat);
+  shoulders.rotation.z = Math.PI / 2;
+  shoulders.scale.set(1.0, 1.0, 0.98);
+  shoulders.position.set(0, 1.37, 0);
+  shoulders.castShadow = true;
+  root.add(shoulders);
+
+  // Collar rim around neck
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 18), shirtMat);
+  collar.rotation.x = Math.PI / 2 + 0.12;
+  collar.position.set(0, 1.445, 0.005);
+  root.add(collar);
+
+  // Waist belt & metallic buckle
+  const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.178, 0.13, 18), pantsMat);
+  pelvis.scale.set(1.05, 1.0, 0.68);
+  pelvis.position.y = 0.835;
+  pelvis.castShadow = true;
+  root.add(pelvis);
+
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.189, 0.189, 0.04, 18), beltMat);
+  belt.scale.set(1.05, 1.0, 0.70);
+  belt.position.y = 0.88;
+  root.add(belt);
+
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.042, 0.018), buckleMat);
+  buckle.position.set(0, 0.88, 0.132);
+  root.add(buckle);
+
+  // Neck
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.13, 12), skinMat);
+  neck.position.set(0, 1.485, 0);
+  neck.castShadow = true;
+  root.add(neck);
+
+  // Head group (for natural subtle animation)
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 1.655, 0);
+  root.add(headGroup);
+
+  // Rotate phiStart by -PI/2 so the painted face UV (u=0.5) faces exact +Z forward!
+  const headGeo = new THREE.SphereGeometry(0.145, 24, 20, -Math.PI / 2, Math.PI * 2);
+  const head = new THREE.Mesh(headGeo, faceMat);
+  head.scale.set(0.95, 1.08, 1.0);
   head.castShadow = true;
-  root.add(head);
+  headGroup.add(head);
 
-  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.165, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
-  hair.position.y = 1.66;
-  root.add(hair);
-
-  if (hasBag) {
-    const bag = new THREE.Mesh(
-      new THREE.BoxGeometry(0.34, 0.44, 0.16),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 })
-    );
-    bag.position.set(0, 1.16, -0.2);
-    bag.castShadow = true;
-    root.add(bag);
+  // Sculpted ears
+  for (const sgn of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), skinMat);
+    ear.scale.set(0.45, 1.0, 0.8);
+    ear.position.set(sgn * 0.138, -0.01, -0.005);
+    headGroup.add(ear);
   }
 
-  const armGeo = new THREE.BoxGeometry(0.13, 0.52, 0.13);
-  armGeo.translate(0, -0.22, 0);
-  const leftArm = new THREE.Mesh(armGeo, shirtMat);
-  leftArm.position.set(-0.31, 1.4, 0);
-  leftArm.castShadow = true;
-  root.add(leftArm);
+  // Subtle sculpted nose
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), skinMat);
+  nose.scale.set(0.75, 0.9, 1.15);
+  nose.position.set(0, -0.012, 0.145);
+  headGroup.add(nose);
 
-  const rightArm = new THREE.Mesh(armGeo, shirtMat);
-  rightArm.position.set(0.31, 1.4, 0);
-  rightArm.castShadow = true;
-  root.add(rightArm);
+  // Styled multi-part hair cap (crown + back + slight front sweep)
+  const hairCap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.152, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56),
+    hairMat
+  );
+  hairCap.scale.set(0.99, 1.08, 1.03);
+  hairCap.position.set(0, 0.022, -0.014);
+  hairCap.rotation.x = -0.22;
+  hairCap.castShadow = true;
+  headGroup.add(hairCap);
 
-  const legGeo = new THREE.BoxGeometry(0.17, 0.78, 0.18);
-  legGeo.translate(0, -0.39, 0);
-  const leftLeg = new THREE.Mesh(legGeo, pantsMat);
-  leftLeg.position.set(-0.12, 0.82, 0);
-  leftLeg.castShadow = true;
-  root.add(leftLeg);
+  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 12), hairMat);
+  hairBack.scale.set(0.94, 0.88, 0.72);
+  hairBack.position.set(0, -0.02, -0.068);
+  headGroup.add(hairBack);
 
-  const rightLeg = new THREE.Mesh(legGeo, pantsMat);
-  rightLeg.position.set(0.12, 0.82, 0);
-  rightLeg.castShadow = true;
-  root.add(rightLeg);
+  const hairTop = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.12, 6, 12), hairMat);
+  hairTop.rotation.z = Math.PI / 2 - 0.18;
+  hairTop.rotation.x = 0.25;
+  hairTop.position.set(0.01, 0.138, 0.055);
+  headGroup.add(hairTop);
 
-  return { root, leftArm, rightArm, leftLeg, rightLeg };
+  // Backpack with straps, front pocket & ripstop texture
+  if (hasBag) {
+    const bagMat = new THREE.MeshStandardMaterial({ map: bagTex, roughness: 0.76, metalness: 0.05 });
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.38, 0.13), bagMat);
+    bag.position.set(0, 1.18, -0.175);
+    bag.castShadow = true;
+    root.add(bag);
+
+    const bagTop = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.15, 6, 12), bagMat);
+    bagTop.rotation.z = Math.PI / 2;
+    bagTop.position.set(0, 1.36, -0.172);
+    root.add(bagTop);
+
+    // Shoulder straps wrapping cleanly over front shoulders
+    const strapMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+    for (const sgn of [-1, 1]) {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.42, 0.025), strapMat);
+      strap.position.set(sgn * 0.125, 1.24, 0.115);
+      strap.rotation.x = -0.16;
+      root.add(strap);
+      const topStrap = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.028, 0.22), strapMat);
+      topStrap.position.set(sgn * 0.125, 1.43, -0.02);
+      root.add(topStrap);
+    }
+  }
+
+  // Arms: short sleeve + forearm skin + rounded hand + optional wristwatch
+  const makeArm = (sgn) => {
+    const arm = new THREE.Group();
+    arm.position.set(sgn * 0.255, 1.375, 0);
+
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.22, 12), shirtMat);
+    sleeve.position.y = -0.10;
+    sleeve.castShadow = true;
+    arm.add(sleeve);
+
+    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.039, 0.30, 12), skinMat);
+    forearm.position.y = -0.34;
+    forearm.castShadow = true;
+    arm.add(forearm);
+
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.044, 12, 10), skinMat);
+    hand.scale.set(0.85, 1.15, 0.95);
+    hand.position.y = -0.505;
+    hand.castShadow = true;
+    arm.add(hand);
+
+    if (sgn < 0) {
+      // Subtle wristwatch on left wrist
+      const watch = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.044, 0.044, 0.022, 12),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.7 })
+      );
+      watch.position.y = -0.455;
+      arm.add(watch);
+    }
+    return arm;
+  };
+  const leftArm = makeArm(-1);
+  const rightArm = makeArm(1);
+  root.add(leftArm, rightArm);
+
+  // Legs: tapered denim jeans + textured sneakers planted solidly at y = 0.0!
+  const makeLeg = (sgn) => {
+    const leg = new THREE.Group();
+    leg.position.set(sgn * 0.105, 0.80, 0);
+
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.38, 14), pantsMat);
+    thigh.position.y = -0.19;
+    thigh.castShadow = true;
+    thigh.receiveShadow = true;
+    leg.add(thigh);
+
+    const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.070, 0.056, 0.34, 14), pantsMat);
+    calf.position.y = -0.53;
+    calf.castShadow = true;
+    calf.receiveShadow = true;
+    leg.add(calf);
+
+    // Cuff hem at ankle
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.058, 0.032, 14), pantsMat);
+    cuff.position.y = -0.695;
+    leg.add(cuff);
+
+    // Detailed sneaker (sole sits cleanly at world y = 0.0!)
+    const shoeBody = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.082, 0.235), shoeMat);
+    shoeBody.position.set(0, -0.758, 0.042);
+    shoeBody.castShadow = true;
+    shoeBody.receiveShadow = true;
+    leg.add(shoeBody);
+
+    const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.054, 12, 8), shoeMat);
+    toeCap.scale.set(0.98, 0.72, 1.0);
+    toeCap.position.set(0, -0.76, 0.155);
+    leg.add(toeCap);
+
+    return leg;
+  };
+  const leftLeg = makeLeg(-1);
+  const rightLeg = makeLeg(1);
+  root.add(leftLeg, rightLeg);
+
+  return { root, headGroup, leftArm, rightArm, leftLeg, rightLeg };
 }
 
 const CAM_PRESETS = {
@@ -69,7 +289,15 @@ export class PlayerController {
   constructor(scene, camera, wallGrid) {
     this.camera = camera;
     this.wallGrid = wallGrid;
-    this.rig = createCharacterMesh(0x0284c7, 0x1e293b, true);
+    this.rig = createCharacterMesh(0x0284c7, 0x1e3a5f, true, {
+      skinColor: 0xd69668,
+      hairColor: 0x191412,
+      shirtStyle: 'polo',
+      hasBeard: true,
+      bagColor: 0x182230,
+      shoeAccent: '#0284c7',
+      seed: 1001,
+    });
     // Start outside the SRMU Main Gate (77.4, 204.8) looking straight through the archway toward Gillu (64.9, 162.9)!
     this.rig.root.position.set(81.6, 0, 222.0);
     this.yaw = Math.atan2(77.4 - 81.6, 204.8 - 222.0);
@@ -169,11 +397,19 @@ export class PlayerController {
       this.rig.rightLeg.rotation.x = -swing;
       this.rig.leftArm.rotation.x = -swing * 0.8;
       this.rig.rightArm.rotation.x = swing * 0.8;
+      this.rig.root.position.y = Math.abs(Math.sin(this.walkPhase)) * 0.032;
+      if (this.rig.headGroup) {
+        this.rig.headGroup.rotation.x = Math.sin(this.walkPhase * 2) * 0.025;
+      }
     } else {
       this.rig.leftLeg.rotation.x *= 0.85;
       this.rig.rightLeg.rotation.x *= 0.85;
       this.rig.leftArm.rotation.x *= 0.85;
       this.rig.rightArm.rotation.x *= 0.85;
+      this.rig.root.position.y = 0;
+      if (this.rig.headGroup) {
+        this.rig.headGroup.rotation.x *= 0.85;
+      }
     }
 
     // Smooth camera orbit positioning (supports scroll-wheel zoom)

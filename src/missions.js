@@ -53,38 +53,77 @@ export class MissionSystem {
     off.width = 170;
     off.height = 170;
     const ctx = off.getContext('2d');
-    ctx.fillStyle = '#0c1524';
+
+    // Textured lush campus map lawn backdrop
+    const bgGrad = ctx.createLinearGradient(0, 0, 170, 170);
+    bgGrad.addColorStop(0, '#2a4a2c');
+    bgGrad.addColorStop(1, '#1e3621');
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, 170, 170);
+
+    // Subtle radar grid
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.lineWidth = 0.6;
+    for (let i = 17; i < 170; i += 17) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 170); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(170, i); ctx.stroke();
+    }
 
     if (this.minimapData) {
       // Roads & pavers sampled directly from SRMU_Campus_With_Gillu.glb
       for (const rs of this.minimapData.roadSamples || []) {
         const [mx, mz] = this._toMap(rs.x, rs.z);
-        ctx.fillStyle = rs.isPaver ? '#64748b' : '#475569';
-        ctx.fillRect(mx - 1.2, mz - 1.2, 2.4, 2.4);
+        ctx.fillStyle = rs.isPaver ? '#9e8f86' : '#475569';
+        ctx.fillRect(mx - 1.6, mz - 1.6, 3.2, 3.2);
       }
-      // Building footprints directly from the GLB
+
+      // Sports court color hints
+      const drawCourt = (x0, z0, x1, z1, col) => {
+        const [a, b] = this._toMap(x0, z0);
+        const [c, d] = this._toMap(x1, z1);
+        ctx.fillStyle = col;
+        ctx.fillRect(a, b, Math.max(3, c - a), Math.max(3, d - b));
+      };
+      drawCourt(81.4, -27.4, 110.3, -1.4, '#2563eb');
+      drawCourt(-79.9, 7.9, -58.3, 34.9, '#b45309');
+      drawCourt(-68.5, 114.4, -49.5, 134.2, '#b91c1c');
+
+      // Building footprints with crisp drop shadows directly from the GLB
       for (const fp of this.minimapData.footprints || []) {
         const [x0, z0] = this._toMap(fp.minX, fp.minZ);
         const [x1, z1] = this._toMap(fp.maxX, fp.maxZ);
-        ctx.fillStyle = fp.isMassing ? 'rgba(148, 163, 184, 0.55)' : 'rgba(251, 191, 36, 0.55)';
-        ctx.fillRect(x0, z0, Math.max(2, x1 - x0), Math.max(2, z1 - z0));
+        const bw = Math.max(2.5, x1 - x0);
+        const bh = Math.max(2.5, z1 - z0);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.fillRect(x0 + 1.5, z0 + 1.5, bw, bh);
+        ctx.fillStyle = fp.isMassing ? '#cbd5e1' : '#e8c468';
+        ctx.fillRect(x0, z0, bw, bh);
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.lineWidth = 0.6;
+        ctx.strokeRect(x0, z0, bw, bh);
       }
     }
 
-    // Main Gate marker (red)
+    // Main Gate badge (red)
     const [gx, gz] = this._toMap(77.4, 204.8);
     ctx.fillStyle = '#ef4444';
     ctx.beginPath();
-    ctx.arc(gx, gz, 3.6, 0, Math.PI * 2);
+    ctx.arc(gx, gz, 4.0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    ctx.stroke();
 
-    // Gillu mascot statue marker (cyan)
+    // Gillu mascot statue marker (glowing cyan)
     const gPos = this.minimapData?.gilluPos || { x: 64.9, z: 162.9 };
     const [mx, mz] = this._toMap(gPos.x, gPos.z);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.38)';
+    ctx.beginPath();
+    ctx.arc(mx, mz, 6.2, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#38bdf8';
     ctx.beginPath();
-    ctx.arc(mx, mz, 3.2, 0, Math.PI * 2);
+    ctx.arc(mx, mz, 3.0, 0, Math.PI * 2);
     ctx.fill();
 
     return off;
