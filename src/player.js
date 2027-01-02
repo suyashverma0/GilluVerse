@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CAMPUS_BOUNDS } from './campus_foliage.js';
 import {
   createSkinTexture,
   createFaceTexture,
@@ -347,8 +348,16 @@ export class PlayerController {
   }
 
   _canMoveTo(nx, nz) {
-    // Real SRMU_Campus_With_Gillu.glb walkable bounds
-    if (nx < -260 || nx > 195 || nz < -395 || nz > 270) return false;
+    // Strictly enclosed inside SRMU University campus perimeter wall
+    const wallPad = 1.1;
+    if (
+      nx < CAMPUS_BOUNDS.minX + wallPad ||
+      nx > CAMPUS_BOUNDS.maxX - wallPad ||
+      nz < CAMPUS_BOUNDS.minZ + wallPad ||
+      nz > CAMPUS_BOUNDS.maxZ - wallPad
+    ) {
+      return false;
+    }
     if (this.wallGrid && typeof this.wallGrid.collides === 'function') {
       return !this.wallGrid.collides(nx, nz, 0.52);
     }

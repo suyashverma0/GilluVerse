@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { AtmosphereSystem, TIME_PRESETS } from './atmosphere.js';
 import { loadSRMUCampusGLB } from './glb_campus.js';
-import { createHorizonGrassTexture } from './map_textures.js';
+import { buildCampusPerimeterWall, populateCampusFoliage } from './campus_foliage.js';
 import { PlayerController } from './player.js';
 import { StudentSimulation } from './npcs.js';
 import { MissionSystem } from './missions.js';
@@ -22,22 +22,8 @@ const loadingScreen = document.getElementById('loading-screen');
 progressBar.style.width = '12%';
 const atmosphere = new AtmosphereSystem(scene, renderer, camera);
 
-// Extended textured distant horizon meadow skirt cleanly beneath the GLB terrain (y = -0.45)
-const horizonGrass = createHorizonGrassTexture();
-const skirtGeo = new THREE.PlaneGeometry(2400, 2400);
-const skirtMat = new THREE.MeshStandardMaterial({
-  map: horizonGrass.map,
-  bumpMap: horizonGrass.bumpMap,
-  bumpScale: 0.14,
-  roughnessMap: horizonGrass.roughnessMap,
-  roughness: 0.96,
-  metalness: 0.0,
-});
-const skirt = new THREE.Mesh(skirtGeo, skirtMat);
-skirt.rotation.x = -Math.PI / 2;
-skirt.position.set(0, -0.45, -50);
-skirt.receiveShadow = true;
-scene.add(skirt);
+// No endless outer surface: map is strictly enclosed to the SRMU University perimeter wall.
+let foliage = null;
 
 // UI bindings: Time of Day & Weather (bind immediately so HUD is always responsive)
 const timeLabel = document.getElementById('time-label');
@@ -119,7 +105,11 @@ async function init() {
     });
 
     progressBar.style.width = '90%';
-    loadingStatus.textContent = 'Building collision grid, NPCs & missions…';
+    loadingStatus.textContent = 'Building campus walls, trees, plants, NPCs & missions…';
+
+    // Strictly close off the campus perimeter & add lush textured plants/trees inside SRMU
+    buildCampusPerimeterWall(scene, campus.wallGrid);
+    foliage = populateCampusFoliage(scene, campus);
 
     player = new PlayerController(scene, camera, campus.wallGrid);
     npcs = new StudentSimulation(scene);
@@ -191,6 +181,7 @@ async function init() {
         camera.lookAt(ov.target[0], ov.target[1], ov.target[2]);
       }
       npcs.update(dt, elapsed, player.position, missions.riyaFollowing);
+      if (foliage) foliage.update(elapsed);
       missions.update(dt, player.position, player.yaw);
       atmosphere.update(dt, elapsed, player.position);
 

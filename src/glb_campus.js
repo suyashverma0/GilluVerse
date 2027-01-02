@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { upgradeGLBMaterial } from './map_textures.js';
+import { CAMPUS_BOUNDS } from './campus_foliage.js';
 
 export const CAMPUS_GLB_URL = './SRMU_3D_Campus/Exports/GLB/SRMU_Campus_With_Gillu.glb';
 
@@ -180,6 +181,15 @@ function shouldCastShadow(name) {
 }
 
 export function loadSRMUCampusGLB(scene, renderer, atmosphere, onProgress) {
+  renderer.localClippingEnabled = true;
+  // Vertical clip planes strictly cropping oversized Ground & outer highway to SRMU Campus Boundary Wall
+  const campusClipPlanes = [
+    new THREE.Plane(new THREE.Vector3(1, 0, 0), -CAMPUS_BOUNDS.minX),
+    new THREE.Plane(new THREE.Vector3(-1, 0, 0), CAMPUS_BOUNDS.maxX),
+    new THREE.Plane(new THREE.Vector3(0, 0, 1), -CAMPUS_BOUNDS.minZ),
+    new THREE.Plane(new THREE.Vector3(0, 0, -1), CAMPUS_BOUNDS.maxZ),
+  ];
+
   return new Promise((resolve, reject) => {
     const loader = new GLTFLoader();
     const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
@@ -230,33 +240,41 @@ export function loadSRMUCampusGLB(scene, renderer, atmosphere, onProgress) {
           }
 
           // Upgrade textures & flat untextured materials in memory (never touches the GLB on disk!)
+          const isClippedBase = keyName.startsWith('Ground') || keyName.startsWith('Road_Corrections');
           const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-          for (const m of mats) {
-            if (!m || upgradedMats.has(m.uuid)) continue;
-            upgradedMats.add(m.uuid);
-
-            upgradeGLBMaterial(m, maxAniso);
-
-            // Ensure banners & thin architectural details render cleanly from both sides
-            const mn = (m.name || '').toLowerCase();
-            if (mn.includes('banner') || mn.includes('leaf') || mn.includes('foliage') || mn.includes('gillu_')) {
-              m.side = THREE.DoubleSide;
+          const nextMats = mats.map((origMat) => {
+            if (!origMat) return origMat;
+            let m = origMat;
+            if (isClippedBase && !m.userData._campusClipped) {
+              m = m.clone();
+              m.clippingPlanes = campusClipPlanes;
+              m.clipShadows = true;
+              m.userData._campusClipped = true;
             }
+            if (!upgradedMats.has(m.uuid)) {
+              upgradedMats.add(m.uuid);
+              upgradeGLBMaterial(m, maxAniso);
 
-            // Keep crisp reflection balance under ACES tone mapping
-            if (m.envMapIntensity !== undefined) {
-              m.envMapIntensity = mn.includes('glass') ? 1.75 : mn.includes('solar') ? 1.65 : mn.includes('steel') ? 1.25 : 0.72;
-            }
+              // Ensure banners & thin architectural details render cleanly from both sides
+              const mn = (m.name || '').toLowerCase();
+              if (mn.includes('banner') || mn.includes('leaf') || mn.includes('foliage') || mn.includes('gillu_')) {
+                m.side = THREE.DoubleSide;
+              }
 
-            // Register road & paver materials for Rain Mode wet reflections
-            if (
-              !wetMats.has(m.uuid) &&
-              (mn.includes('asphalt') || mn.includes('paver'))
-            ) {
-              wetMats.add(m.uuid);
-              atmosphere.registerWetRoadMaterial(m, m.roughness ?? 0.85);
+              // Keep crisp reflection balance under ACES tone mapping
+              if (m.envMapIntensity !== undefined) {
+                m.envMapIntensity = mn.includes('glass') ? 1.75 : mn.includes('solar') ? 1.65 : mn.includes('steel') ? 1.25 : 0.72;
+              }
+
+              // Register road & paver materials for Rain Mode wet reflections
+              if (!wetMats.has(m.uuid) && (mn.includes('asphalt') || mn.includes('paver'))) {
+                wetMats.add(m.uuid);
+                atmosphere.registerWetRoadMaterial(m, m.roughness ?? 0.85);
+              }
             }
-          }
+            return m;
+          });
+          obj.material = Array.isArray(obj.material) ? nextMats : nextMats[0];
 
           // Extract building footprints for minimap
           if (

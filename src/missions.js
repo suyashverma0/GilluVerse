@@ -104,6 +104,13 @@ export class MissionSystem {
       }
     }
 
+    // Crisp campus perimeter border matching the real closed boundary wall
+    const [bx0, bz0] = this._toMap(-248, -382);
+    const [bx1, bz1] = this._toMap(128, 235);
+    ctx.strokeStyle = 'rgba(248, 250, 252, 0.72)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(bx0, bz0, bx1 - bx0, bz1 - bz0);
+
     // Main Gate badge (red)
     const [gx, gz] = this._toMap(77.4, 204.8);
     ctx.fillStyle = '#ef4444';
