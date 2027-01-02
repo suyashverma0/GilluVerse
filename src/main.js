@@ -186,6 +186,7 @@ async function init() {
       npcs.update(dt, elapsed, player.position, missions.riyaFollowing);
       if (foliage) foliage.update(elapsed);
       if (entranceGate) entranceGate.update(dt, player.position);
+      if (campus && campus.updateBlackGate) campus.updateBlackGate(dt, player.position);
       missions.update(dt, player.position, player.yaw);
       atmosphere.update(dt, elapsed, player.position);
 

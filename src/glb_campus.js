@@ -221,6 +221,7 @@ export function loadSRMUCampusGLB(scene, renderer, atmosphere, onProgress) {
         const massingObjects = [];
         const buildingFootprints = []; // for cached minimap rendering
         const roadSamples = [];        // for cached minimap road rendering
+        const blackGateParts = [];     // Main_Bar_* and Main_Rail_* (actual black iron gate!)
         const upgradedMats = new Set();
         const wetMats = new Set();
 
@@ -248,6 +249,12 @@ export function loadSRMUCampusGLB(scene, renderer, atmosphere, onProgress) {
           // Track massing blocks for HUD toggle
           if (keyName.startsWith('MASSING_')) {
             massingObjects.push(obj);
+          }
+
+          // Collect actual black iron gate bars & rails at Main Gate so they slide open automatically!
+          const isBlackMainGate = keyName.startsWith('Main_Bar') || keyName.startsWith('Main_Rail');
+          if (isBlackMainGate) {
+            blackGateParts.push(obj);
           }
 
           // Upgrade textures & flat untextured materials in memory (never touches the GLB on disk!)
@@ -327,7 +334,7 @@ export function loadSRMUCampusGLB(scene, renderer, atmosphere, onProgress) {
           }
 
           // Build exact 2D wall-segment colliders for solid vertical walls at player height (y in 0.35..1.95 m)
-          if (isSolidColliderMesh(keyName) && obj.geometry) {
+          if (!isBlackMainGate && isSolidColliderMesh(keyName) && obj.geometry) {
             // Skip glass/window/solar/roof-only sub-meshes for speed while keeping walls solid
             if (keyName.includes('roof_concrete') || keyName.includes('solar_panel')) return;
 
@@ -396,6 +403,25 @@ export function loadSRMUCampusGLB(scene, renderer, atmosphere, onProgress) {
         // Rear banner pole circular collider behind Gillu
         wallGrid.addCircle(63.8, 158.8, 0.35);
 
+        // Prepare sliding transform for the GLB's black iron gate (Main_Bar_* & Main_Rail_*)
+        const blackGateSlideItems = blackGateParts.map((obj) => {
+          const origWorld = new THREE.Vector3();
+          obj.getWorldPosition(origWorld);
+          const openWorld = origWorld.clone().add(new THREE.Vector3(-4.8 * 0.938, 0, 4.8 * 0.347));
+          const origLocal = obj.position.clone();
+          const openLocal = obj.parent ? obj.parent.worldToLocal(openWorld.clone()) : openWorld.clone();
+          return { obj, origLocal, openLocal };
+        });
+        const blackGateDynamicSeg = {
+          active: true,
+          x1: 64.69,
+          z1: 209.05,
+          x2: 75.29,
+          z2: 205.13,
+        };
+        wallGrid.addDynamicSegment(blackGateDynamicSeg);
+        let blackGateOpen = 0;
+
         // Subtle warm architectural accent lights for Night/Sunset mode (so Main Gate & Gillu always shine!)
         const nightLights = [];
         const addAccentLight = (x, y, z, color, intensity, distance) => {
@@ -438,6 +464,17 @@ export function loadSRMUCampusGLB(scene, renderer, atmosphere, onProgress) {
           gilluPos: gilluWorldPos,
           setShowApproxBuildings(show) {
             for (const o of massingObjects) o.visible = show;
+          },
+          updateBlackGate(dt, playerPos) {
+            // Slide the GLB's black iron boundary gate open sideways when near the Main Gate!
+            const dCenter = Math.hypot(playerPos.x - 73.5, playerPos.z - 206.0);
+            const target = dCenter < 14.0 ? 1.0 : 0.0;
+            blackGateOpen += (target - blackGateOpen) * Math.min(1, dt * 4.2);
+            if (Math.abs(target - blackGateOpen) < 0.005) blackGateOpen = target;
+            for (const item of blackGateSlideItems) {
+              item.obj.position.lerpVectors(item.origLocal, item.openLocal, blackGateOpen);
+            }
+            blackGateDynamicSeg.active = blackGateOpen < 0.35;
           },
         });
       },

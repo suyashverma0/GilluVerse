@@ -327,10 +327,10 @@ export function buildAnimatedEntranceGate(scene, wallGrid, atmosphere, toastFn =
     isOpen: () => openAmount > 0.55,
     update(dt, playerPos) {
       const dist = Math.hypot(playerPos.x - centerX, playerPos.z - centerZ);
-      const shouldOpen = dist < 12.0;
+      const shouldOpen = dist < 13.5;
       const target = shouldOpen ? 1.0 : 0.0;
 
-      openAmount += (target - openAmount) * Math.min(1, dt * 3.4);
+      openAmount += (target - openAmount) * Math.min(1, dt * 4.5);
       if (Math.abs(target - openAmount) < 0.005) openAmount = target;
 
       // Both iron doors swing smoothly INWARD (-Z, toward Gillu statue!)
@@ -340,8 +340,8 @@ export function buildAnimatedEntranceGate(scene, wallGrid, atmosphere, toastFn =
       // Security boom barrier lifts smoothly straight up
       boomPivot.rotation.z = -openAmount * (Math.PI * 0.45);
 
-      // Update dynamic collision & status beacon
-      const passable = openAmount > 0.55;
+      // Unlock collision promptly once doors begin swinging wide so player enters seamlessly
+      const passable = openAmount > 0.35;
       dynamicGateSeg.active = !passable;
 
       if (shouldOpen) {
