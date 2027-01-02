@@ -22,7 +22,12 @@ class WallSpatialGrid {
     this.cellSize = cellSize;
     this.cells = new Map();
     this.circles = [];
+    this.dynamicSegments = [];
     this.segmentCount = 0;
+  }
+
+  addDynamicSegment(segObj) {
+    this.dynamicSegments.push(segObj);
   }
 
   _key(cx, cz) {
@@ -67,6 +72,13 @@ class WallSpatialGrid {
   }
 
   collides(x, z, radius = 0.52) {
+    // Check dynamic barriers (e.g. automatic Main Gate doors when closed)
+    const rSq = radius * radius;
+    for (const d of this.dynamicSegments) {
+      if (!d.active) continue;
+      if (this._distSqPointToSeg(x, z, d.x1, d.z1, d.x2, d.z2) < rSq) return true;
+    }
+
     // Check circular colliders (e.g. Gillu pedestal striped kerb ring)
     for (const c of this.circles) {
       const dx = x - c.x;
@@ -75,7 +87,6 @@ class WallSpatialGrid {
       if (dx * dx + dz * dz < rr * rr) return true;
     }
 
-    const rSq = radius * radius;
     const minCX = Math.floor((x - radius) / this.cellSize);
     const maxCX = Math.floor((x + radius) / this.cellSize);
     const minCZ = Math.floor((z - radius) / this.cellSize);

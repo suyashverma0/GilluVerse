@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { AtmosphereSystem, TIME_PRESETS } from './atmosphere.js';
 import { loadSRMUCampusGLB } from './glb_campus.js';
 import { buildCampusPerimeterWall, populateCampusFoliage } from './campus_foliage.js';
+import { buildAnimatedEntranceGate } from './entrance_gate.js';
 import { PlayerController } from './player.js';
 import { StudentSimulation } from './npcs.js';
 import { MissionSystem } from './missions.js';
@@ -24,6 +25,7 @@ const atmosphere = new AtmosphereSystem(scene, renderer, camera);
 
 // No endless outer surface: map is strictly enclosed to the SRMU University perimeter wall.
 let foliage = null;
+let entranceGate = null;
 
 // UI bindings: Time of Day & Weather (bind immediately so HUD is always responsive)
 const timeLabel = document.getElementById('time-label');
@@ -118,6 +120,7 @@ async function init() {
       roadSamples: campus.roadSamples,
       gilluPos: campus.gilluPos,
     });
+    entranceGate = buildAnimatedEntranceGate(scene, campus.wallGrid, atmosphere, (msg) => missions.toast(msg));
 
     // Apply current time/weather hooks to newly added GLB accent lights & road materials
     atmosphere.setTimeOfDay(atmosphere.currentMode);
@@ -182,6 +185,7 @@ async function init() {
       }
       npcs.update(dt, elapsed, player.position, missions.riyaFollowing);
       if (foliage) foliage.update(elapsed);
+      if (entranceGate) entranceGate.update(dt, player.position);
       missions.update(dt, player.position, player.yaw);
       atmosphere.update(dt, elapsed, player.position);
 
